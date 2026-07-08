@@ -14,6 +14,11 @@ const inventario = [
   { id: 3, codigo: "786003", nombre: "Cubeta de Huevos x30", precio: 3.80, stock: 8 },
   { id: 4, codigo: "786004", nombre: "Coca Cola 2L", precio: 2.50, stock: 24 }
 ];
+// Base de datos temporal de usuarios (US-AUTH-01)
+const usuarios = [
+  { id: 1, username: "cajero1", password: "123", rol: "Cajero", nombre: "Juan" },
+  { id: 2, username: "lider", password: "admin123", rol: "Cajero Líder", nombre: "María" }
+];
 
 // Endpoint para buscar productos (US-VEN-01 y US-VEN-02)
 app.get('/api/productos', (req, res) => {
@@ -30,7 +35,21 @@ app.get('/api/productos', (req, res) => {
   
   res.json(resultados);
 });
+// Endpoint para validar el Login (US-AUTH-01)
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body;
+  
+  // Buscamos si existe un usuario con esas credenciales exactas
+  const user = usuarios.find(u => u.username === username && u.password === password);
 
+  if (user) {
+    // Si existe, devolvemos sus datos (excepto la contraseña por seguridad)
+    res.json({ success: true, rol: user.rol, nombre: user.nombre });
+  } else {
+    // Si no existe o la contraseña está mal, enviamos un error 401 (No autorizado)
+    res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
+  }
+});
 // Levantar el servidor
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
