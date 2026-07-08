@@ -50,6 +50,37 @@ app.post('/api/login', (req, res) => {
     res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
   }
 });
+
+// --- ESTADO GLOBAL DE LA CAJA (US-CAJ-01) ---
+let estadoCaja = {
+  abierta: false,
+  saldoInicial: 0,
+  cajeroId: null,
+  nombreCajero: ""
+};
+
+// Endpoint para obtener el estado actual de la caja
+app.get('/api/caja/estado', (req, res) => {
+  res.json(estadoCaja);
+});
+
+// Endpoint para que el Cajero Líder abra la caja
+app.post('/api/caja/abrir', (req, res) => {
+  const { saldoInicial, cajeroId, nombreCajero } = req.body;
+  
+  if (estadoCaja.abierta) {
+    return res.status(400).json({ success: false, message: "La caja ya está abierta." });
+  }
+  
+  estadoCaja = { abierta: true, saldoInicial: Number(saldoInicial), cajeroId, nombreCajero };
+  res.json({ success: true, message: "Caja abierta", estado: estadoCaja });
+});
+
+// Endpoint para cerrar la caja
+app.post('/api/caja/cerrar', (req, res) => {
+  estadoCaja = { abierta: false, saldoInicial: 0, cajeroId: null, nombreCajero: "" };
+  res.json({ success: true, message: "Caja cerrada", estado: estadoCaja });
+});
 // Levantar el servidor
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
