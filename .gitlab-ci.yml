@@ -1,0 +1,5 @@
+test_job:
+  image: node:18
+  script:
+    - npm install
+    - npm test
